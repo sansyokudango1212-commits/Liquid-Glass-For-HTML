@@ -17,7 +17,43 @@
 
 これだけです。CSSの追加や初期化コードは要りません。URLにバージョンを書いていないので、**常に最新版**が読み込まれます(固定したい場合は下の「配布のしかた」を見てください)。ガラスの後ろに画像・文字・線など、**背景になるもの**があるほど屈折が分かりやすくなります。
 
-`https://sansyokudango1212-commits.github.io/Liquid-Glass-For-HTML/` を開くと、スライダーで調整しながら貼るコードをコピーできます。
+`demo.html` を開くと、スライダーで調整しながら貼るコードをコピーできます。
+
+## AIに渡す用のコピペ文
+
+ChatGPTやClaudeなどのAIに、自分のHTMLをリキッドグラス化してもらうときは、次の文と一緒にHTMLを渡してください。
+
+````text
+次のHTMLの、ガラスにしたい部分(カード、ヘッダー、ボタン、モーダルなどのパネル)を、liquid-glass.js でリキッドグラス(屈折するガラス)にしてください。
+
+【やること】
+1. </body> の直前に、次の1行を追加する。
+   <script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML/liquid-glass.min.js" defer></script>
+2. ガラスにしたい要素に、属性 data-liquid-glass を付ける。
+   例: <div class="card" data-liquid-glass>…</div>
+3. ページの下のほうのクレジットに「Liquid Glass: OSAYU®」を1行追加する。
+
+【やってはいけないこと】
+- 自分でCSSやJavaScriptを書いて、ガラス効果を作らない(ライブラリがすべて自動でやる)。
+- backdrop-filter や filter を、ガラスの要素に自分で書かない。
+- ガラスの親要素に filter、opacity(1未満)、mask、clip-path、mix-blend-mode を付けない(付けると屈折しない)。
+- 背景色・枠・角丸などの見た目は、ふつうのCSS(background, border, border-radius)で上書きしてよい。
+
+【調整したいとき(任意)】
+- 屈折の強さ: data-lg-strength="1.4"(既定 1、0で屈折なし)
+- 縁の幅: data-lg-bezel="56"
+- ぼかし: data-lg-blur="3"
+- 色収差: data-lg-aberration="1"(0でなし)
+- 角の丸みは、その要素の border-radius がそのまま使われる。
+
+【注意】
+- ガラスの後ろに、画像・文字・線などの背景がないと、屈折は見えない。
+- Chrome / Edge などでは屈折し、Safari / Firefox では自動でぼかしのガラスになる(正常な動作)。
+
+変更したHTML全体を出力してください。
+````
+
+ガラスの後ろに背景がある場所を選んでもらうと、屈折がよく見えます。
 
 ## 属性
 
