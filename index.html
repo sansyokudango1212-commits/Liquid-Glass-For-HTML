@@ -168,7 +168,7 @@
         if (v !== defs[k]) attrs.push('data-lg-' + k + '="' + v + '"');
       });
       document.getElementById('snippet').textContent =
-        '<script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML@1/liquid-glass.min.js" defer><\/script>\n\n' +
+        '<script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML/liquid-glass.min.js" defer><\/script><\/script>\n\n' +
         '<div data-liquid-glass' + (attrs.length ? ' ' + attrs.join(' ') : '') + '>…</div>';
     }
     Object.keys(inputs).forEach(function (k) { inputs[k].addEventListener('input', update); });
