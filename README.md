@@ -1,1 +1,113 @@
-# Liquid-Glass-For-HTML
+# liquid-glass.js
+
+タグを1行貼って属性を付けるだけで、Apple Liquid Glass風の**屈折するガラス**を自分のサイトに入れられる、依存ゼロ・1ファイルのライブラリです。
+
+- ぼかしや透明ではなく、実際に背景のピクセルを曲げる屈折(縁ほど強く、中心はほぼ歪まない凸レンズ形)
+- 色収差(R/G/Bで曲がり方が違う)つき
+- 動的に追加した要素やサイズ変更にも自動で追従
+- 屈折が使えないブラウザでは、自動でぼかしのガラスに切り替わる
+
+## 導入
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML@1/liquid-glass.min.js" defer></script>
+
+<div data-liquid-glass>ここがガラスになる</div>
+```
+
+これだけです。CSSの追加や初期化コードは要りません。ガラスの後ろに画像・文字・線など、**背景になるもの**があるほど屈折が分かりやすくなります。
+
+`demo.html` を開くと、スライダーで調整しながら貼るコードをコピーできます。
+
+## 属性
+
+要素に付ける属性です。すべて省略できます。
+
+| 属性 | 既定値 | 説明 |
+|---|---|---|
+| `data-liquid-glass` | — | これを付けた要素がガラスになる |
+| `data-lg-strength` | `1` | 屈折の強さ。`0` で屈折なし(ぼかしだけ) |
+| `data-lg-bezel` | `56` | 屈折する縁の幅(px) |
+| `data-lg-blur` | `3` | 屈折が有効なときのぼかし(px)。屈折を見せるため弱めが基本 |
+| `data-lg-saturate` | `1.8` | 彩度 |
+| `data-lg-aberration` | `1` | 色収差の量。`0` でなし |
+| `data-lg-fallback-blur` | `14` | 屈折が使えないブラウザでのぼかし(px) |
+| `data-lg-unstyled` | — | 背景・枠・影の既定スタイルを付けない |
+
+形は、要素の `border-radius` から自動で読み取ります(円・ピル・角丸すべて可)。四隅は左上の値で揃えます。
+
+## 見た目のカスタマイズ(CSS変数)
+
+背景・枠・影・角丸の既定値は詳細度0で入っているので、普通のCSSで上書きできます。CSS変数でも変えられます。
+
+```css
+:root {
+  --lg-bg: rgba(255, 255, 255, .08);
+  --lg-border: rgba(255, 255, 255, .35);
+  --lg-radius: 32px;
+  --lg-blur: 2px;
+}
+```
+
+| 変数 | 既定値 |
+|---|---|
+| `--lg-bg` | `rgba(255,255,255,.10)` |
+| `--lg-border` | `rgba(255,255,255,.28)` |
+| `--lg-radius` | `24px` |
+| `--lg-shadow` | 影 + 上端のハイライト |
+| `--lg-blur` / `--lg-saturate` / `--lg-fallback-blur` | 属性と同じ |
+
+## JavaScript API
+
+```js
+LiquidGlass.apply(el, { strength: 1.4, blur: 2 }); // JSから適用
+LiquidGlass.remove(el);                             // 外す
+LiquidGlass.refresh();                              // 見た目をJSで変えたあとに作り直す
+LiquidGlass.configure({ strength: 1.2, bezel: 48 }); // 全体の既定値を変更
+LiquidGlass.setMode('auto' | 'on' | 'off', persist); // persist=true でlocalStorageに保存
+
+LiquidGlass.supported; // この環境で屈折が使えるか
+LiquidGlass.active;    // いま屈折が有効か
+```
+
+`<script>` タグに `data-selector=".card, .modal"` を付けると、属性を書かなくてもそのセレクタの要素を自動でガラスにできます。
+
+## 対応ブラウザ
+
+| ブラウザ | 表示 |
+|---|---|
+| Chrome / Edge / Opera / Brave など(Chromium系) | 屈折 + 色収差 |
+| Safari / Firefox | ぼかしのガラス(自動で切り替わる) |
+
+`backdrop-filter` にSVGフィルタを渡せるのが現状Chromium系だけのためです。Safari / Firefoxで屈折している「ふり」はしません。OSの「透明度を下げる」設定がONの場合も、屈折は使わずぼかしになります。
+
+## 注意点
+
+- **祖先要素に注意**: ガラスの祖先に `filter`、`opacity` が1未満、`mask`、`clip-path`、`backdrop-filter`、`mix-blend-mode` があると、背景を取得できず屈折しません(CSSの仕様上の制約です)。
+- **サイズ**: 40px未満、または面積が約150万px²を超える要素には屈折をかけません(マップ生成が重くなるため)。
+- **スマホ(タッチ端末)**: 軽量モードで動きます(色収差なし、マップ解像度を下げる、スクロール中だけ屈折を外す)。`LiquidGlass.setMode('on')` でフル品質にできます。
+- **大量の要素**: 屈折は要素ごとにフィルタを作ります。同じサイズの要素はフィルタを共有しますが、数十個以上を同時に出すのは避けてください。
+
+## 配布のしかた(GitHub + jsDelivr)
+
+1. GitHubに新しいリポジトリを作り、`liquid-glass.js` と `liquid-glass.min.js`、`demo.html`、`README.md` を置く
+2. `v1.0.0` のようにタグ(リリース)を打つ
+3. 次のURLで誰でも読み込めるようになる
+
+```
+https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML@1.0.0/liquid-glass.min.js
+```
+
+`@1` と書くとv1系の最新、`@1.0.0` と書くと固定です。
+
+## クレジット
+
+このライブラリを自分のサイトで使うときは、サイトのクレジット(フッターや「About」など)に **OSAYU®** と記載してください。
+
+```
+Liquid Glass: OSAYU®
+```
+
+## ライセンス
+
+MIT License。ソースコードをコピーして配布する場合は、ファイル先頭の著作権表示(`liquid-glass.js` のヘッダーコメント)を残してください。

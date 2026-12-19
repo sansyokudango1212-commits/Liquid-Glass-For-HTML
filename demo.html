@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>liquid-glass.js デモ</title>
+<style>
+  :root {
+    --ink: #0a0d14;
+    --line: rgba(255, 255, 255, .16);
+    --text: #f3f5fa;
+    --dim: rgba(243, 245, 250, .66);
+    --mint: #4fe3c1;
+    --coral: #ff6b5e;
+    --amber: #ffc24d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--ink);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* 屈折が見えやすいよう、直線・円・文字を背景に敷く */
+  .world {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 44px),
+      linear-gradient(135deg, #0f2a3a 0%, #20123b 55%, #3a1530 100%);
+  }
+  .world i { position: absolute; border-radius: 50%; display: block; }
+  .world .c1 { width: 46vmin; height: 46vmin; left: 6vw; top: 12vh; background: var(--mint); opacity: .85; }
+  .world .c2 { width: 34vmin; height: 34vmin; left: 38vw; top: 48vh; background: var(--coral); opacity: .9; }
+  .world .c3 { width: 22vmin; height: 22vmin; left: 24vw; top: 62vh; background: var(--amber); opacity: .9; }
+  .world .ring { width: 58vmin; height: 58vmin; left: 52vw; top: 6vh; border: 3px solid #fff; opacity: .55; }
+  .world b {
+    position: absolute; left: 3vw; bottom: -4vh; font-size: 24vw; line-height: 1; letter-spacing: -.04em;
+    font-weight: 800; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .5);
+    white-space: nowrap;
+  }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 56px 24px 96px; }
+  h1 { font-size: clamp(30px, 5vw, 52px); margin: 0 0 14px; letter-spacing: -.01em; line-height: 1.15; }
+  .lead { max-width: 34em; color: var(--dim); line-height: 1.8; margin: 0 0 44px; }
+
+  .stage { position: relative; min-height: 440px; }
+
+  /* ドラッグできるレンズ。ガラスの設定はすべて data-lg-* 属性 */
+  #lens {
+    position: absolute; left: 6%; top: 40px; width: 280px; height: 170px;
+    border-radius: 85px; cursor: grab; touch-action: none; user-select: none;
+    display: grid; place-items: center; color: var(--text); font-size: 14px; text-align: center;
+    padding: 0 20px;
+  }
+  #lens:active { cursor: grabbing; }
+
+  .panel {
+    position: absolute; right: 0; top: 0; width: min(420px, 100%); padding: 22px 22px 20px;
+    border-radius: 28px;
+  }
+  .panel h2 { font-size: 15px; margin: 0 0 14px; font-weight: 700; }
+  .row { display: grid; grid-template-columns: 7.2em 1fr 3.6em; align-items: center; gap: 10px; margin: 10px 0; font-size: 13px; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+  input[type=range] { width: 100%; accent-color: var(--mint); }
+
+  .seg { display: flex; gap: 6px; margin: 14px 0 4px; }
+  .seg button {
+    flex: 1; padding: 8px 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: rgba(255,255,255,.9); color: #0a0d14; border-color: transparent; }
+  .status { font-size: 12px; color: var(--dim); line-height: 1.6; margin: 8px 0 0; min-height: 3.2em; }
+
+  pre {
+    margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.42);
+    font: 12px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all;
+    color: #dff7ef;
+  }
+  .copy {
+    margin-top: 10px; width: 100%; padding: 10px; border-radius: 14px; border: 0; cursor: pointer;
+    background: var(--mint); color: #062a22; font: inherit; font-size: 13px; font-weight: 700;
+  }
+
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; margin-top: 64px; }
+  .notes h3 { margin: 0 0 8px; font-size: 15px; }
+  .notes p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--dim); }
+
+  .credit { margin: 56px 0 0; font-size: 12px; color: var(--dim); }
+
+  @media (max-width: 820px) {
+    .stage { min-height: 0; }
+    #lens { position: relative; left: 0; top: 0; margin: 0 auto 24px; }
+    .panel { position: relative; }
+  }
+</style>
+</head>
+<body>
+
+<div class="world" aria-hidden="true">
+  <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="ring"></i><b>REFRACT</b>
+</div>
+
+<main>
+  <h1>タグ1行で、屈折するガラス。</h1>
+  <p class="lead">このページが読み込んでいるのは <code>liquid-glass.js</code> だけです。ガラスにしたい要素に <code>data-liquid-glass</code> を付けるだけで動きます。レンズをドラッグして、縁で背景の線がどう曲がるか見てください。</p>
+
+  <div class="stage">
+    <div id="lens" data-liquid-glass>ドラッグで動かせます</div>
+
+    <section class="panel" data-liquid-glass data-lg-strength="0.6" data-lg-bezel="40">
+      <h2>調整してコードをコピー</h2>
+      <div class="row"><label for="strength">屈折の強さ</label><input id="strength" type="range" min="0" max="2.5" step="0.05" value="1"><output></output></div>
+      <div class="row"><label for="bezel">縁の幅</label><input id="bezel" type="range" min="10" max="120" step="1" value="56"><output></output></div>
+      <div class="row"><label for="blur">ぼかし</label><input id="blur" type="range" min="0" max="12" step="0.5" value="3"><output></output></div>
+      <div class="row"><label for="aberration">色収差</label><input id="aberration" type="range" min="0" max="3" step="0.1" value="1"><output></output></div>
+
+      <div class="seg" role="group" aria-label="モード">
+        <button data-mode="auto" aria-pressed="true">自動</button>
+        <button data-mode="on" aria-pressed="false">強制ON</button>
+        <button data-mode="off" aria-pressed="false">OFF(ぼかしのみ)</button>
+      </div>
+      <p class="status" id="status"></p>
+
+      <pre id="snippet"></pre>
+      <button class="copy" id="copy" type="button">コードをコピー</button>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h3>CSSは自動で入る</h3>
+      <p>見た目の既定値は詳細度0で入るので、自分のCSSで普通に上書きできます。</p>
+    </div>
+    <div>
+      <h3>あとから追加してもOK</h3>
+      <p>JSで要素を追加したり、サイズが変わっても自動で追従します。</p>
+    </div>
+    <div>
+      <h3>非対応でも壊れない</h3>
+      <p>Safari / Firefox では、自動でぼかしのガラスに切り替わります。</p>
+    </div>
+  </div>
+
+  <p class="credit">Liquid Glass: OSAYU®</p>
+</main>
+
+<!-- ★ 導入はこの1行だけ(自分のサイトでは CDN のURLに置き換える) -->
+<script src="liquid-glass.js" defer></script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    var lens = document.getElementById('lens');
+    var defs = { strength: 1, bezel: 56, blur: 3, aberration: 1 };
+    var units = { strength: '', bezel: 'px', blur: 'px', aberration: '' };
+    var inputs = {};
+    Object.keys(defs).forEach(function (k) { inputs[k] = document.getElementById(k); });
+
+    function update() {
+      var attrs = [];
+      Object.keys(defs).forEach(function (k) {
+        var v = +inputs[k].value;
+        lens.setAttribute('data-lg-' + k, v);
+        inputs[k].parentNode.querySelector('output').textContent = v + units[k];
+        if (v !== defs[k]) attrs.push('data-lg-' + k + '="' + v + '"');
+      });
+      document.getElementById('snippet').textContent =
+        '<script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML@1/liquid-glass.min.js" defer><\/script>\n\n' +
+        '<div data-liquid-glass' + (attrs.length ? ' ' + attrs.join(' ') : '') + '>…</div>';
+    }
+    Object.keys(inputs).forEach(function (k) { inputs[k].addEventListener('input', update); });
+    update();
+
+    // 動作モードの切り替え
+    var status = document.getElementById('status');
+    function renderStatus() {
+      var LG = window.LiquidGlass;
+      status.textContent = !LG.supported
+        ? 'このブラウザは屈折に非対応のため、ぼかしのガラスで表示しています(屈折: Chrome / Edge など)。'
+        : LG.active ? '屈折が有効です。' : '屈折をOFFにしています(ぼかしのみ)。';
+      document.querySelectorAll('[data-mode]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === LG.mode));
+      });
+    }
+    document.querySelectorAll('[data-mode]').forEach(function (b) {
+      b.addEventListener('click', function () { window.LiquidGlass.setMode(b.dataset.mode); renderStatus(); });
+    });
+    renderStatus();
+
+    document.getElementById('copy').addEventListener('click', function () {
+      var btn = this, text = document.getElementById('snippet').textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+        btn.textContent = 'コピーしました'; setTimeout(function () { btn.textContent = 'コードをコピー'; }, 1400);
+      }, function () { btn.textContent = '手動でコピーしてください'; });
+    });
+
+    // レンズのドラッグ(サイズは変えないので、ドラッグ中にフィルタは作り直されない)
+    var drag = null;
+    lens.addEventListener('pointerdown', function (e) {
+      var r = lens.getBoundingClientRect(), p = lens.offsetParent.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, px: p.left, py: p.top };
+      lens.setPointerCapture(e.pointerId);
+    });
+    lens.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      lens.style.left = (e.clientX - drag.dx - drag.px) + 'px';
+      lens.style.top = (e.clientY - drag.dy - drag.py) + 'px';
+    });
+    lens.addEventListener('pointerup', function () { drag = null; });
+    lens.addEventListener('pointercancel', function () { drag = null; });
+  });
+</script>
+</body>
+</html>
