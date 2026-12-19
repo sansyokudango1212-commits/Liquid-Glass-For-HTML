@@ -10,12 +10,12 @@
 ## 導入
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML@1/liquid-glass.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML/liquid-glass.min.js" defer></script>
 
 <div data-liquid-glass>ここがガラスになる</div>
 ```
 
-これだけです。CSSの追加や初期化コードは要りません。ガラスの後ろに画像・文字・線など、**背景になるもの**があるほど屈折が分かりやすくなります。
+これだけです。CSSの追加や初期化コードは要りません。URLにバージョンを書いていないので、**常に最新版**が読み込まれます(固定したい場合は下の「配布のしかた」を見てください)。ガラスの後ろに画像・文字・線など、**背景になるもの**があるほど屈折が分かりやすくなります。
 
 `demo.html` を開くと、スライダーで調整しながら貼るコードをコピーできます。
 
@@ -90,15 +90,24 @@ LiquidGlass.active;    // いま屈折が有効か
 
 ## 配布のしかた(GitHub + jsDelivr)
 
-1. GitHubに新しいリポジトリを作り、`liquid-glass.js` と `liquid-glass.min.js`、`demo.html`、`README.md` を置く
-2. `v1.0.0` のようにタグ(リリース)を打つ
-3. 次のURLで誰でも読み込めるようになる
+1. GitHubのリポジトリに `liquid-glass.js` と `liquid-glass.min.js`、`demo.html`、`README.md` を置く
+2. 更新したら、`v1.0.1` のように**新しいリリース(タグ)を作る**
+3. 次のURLで、常に最新のリリースが配信される
 
 ```
-https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML@1.0.0/liquid-glass.min.js
+https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML/liquid-glass.min.js
 ```
 
-`@1` と書くとv1系の最新、`@1.0.0` と書くと固定です。
+| URLの書き方 | 配信されるもの |
+|---|---|
+| バージョンなし(上記) | 最新のリリース |
+| `@1` | v1系の最新(互換性が保たれる) |
+| `@1.0.1` | その版に固定 |
+| `@main` | mainブランチの最新(リリース不要) |
+
+- jsDelivrはキャッシュするため、更新が全員に届くまで数時間かかることがあります。すぐ反映したいときは、次のURLを一度開くとキャッシュが消えます。
+  `https://purge.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML/liquid-glass.min.js`
+- 「常に最新」は、仕様を変えた(属性名を変えた、など)ときに、使っているすべてのサイトへ即座に影響します。既存の属性は消さずに互換を保ち、互換が壊れる変更をするときは別ファイル名(例: `liquid-glass-v2.min.js`)で出すのが安全です。
 
 ## クレジット
 
