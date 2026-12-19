@@ -148,7 +148,8 @@ https://cdn.jsdelivr.net/gh/sansyokudango1212-commits/Liquid-Glass-For-HTML/liqu
 
 ## クレジット
 
-このライブラリを自分のサイトで使うときは、サイトのクレジット(フッターや「About」など)に **OSAYU®** と記載してください。
+このライブラリを自分のサイトで使うときは、見えないところで構いませんので **OSAYU®** と記載してください。
+コード内のコメントでも可です。
 
 ```
 Liquid Glass: OSAYU®
