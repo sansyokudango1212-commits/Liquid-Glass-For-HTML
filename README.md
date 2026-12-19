@@ -15,14 +15,14 @@
 <div data-liquid-glass>ここがガラスになる</div>
 ```
 
-そのあとhttps://sansyokudango1212-commits.github.io/Liquid-Glass-For-HTML/でコマンドを取得してください。
+そのあと¹https://sansyokudango1212-commits.github.io/Liquid-Glass-For-HTML/でコマンドを取得してください。
 これだけです。CSSの追加や初期化コードは要りません。URLにバージョンを書いていないので、**常に最新版**が読み込まれます(固定したい場合は下の「配布のしかた」を見てください)。ガラスの後ろに画像・文字・線など、**背景になるもの**があるほど屈折が分かりやすくなります。
 
 `demo.html` を開くと、スライダーで調整しながら貼るコードをコピーできます。
 
 ## AIに渡す用のコピペ文
 
-ChatGPTやClaudeなどのAIに、自分のHTMLをリキッドグラス化してもらうときは、次の文と先程のhttps://sansyokudango1212-commits.github.io/Liquid-Glass-For-HTML/で取得したコマンドと一緒にHTMLを渡してください。
+ChatGPTやClaudeなどのAIに、自分のHTMLをリキッドグラス化してもらうときは、次の文と先程の¹サイトで取得したコマンドと一緒にHTMLを渡してください。
 
 ````text
 次のHTMLの、ガラスにしたい部分(カード、ヘッダー、ボタン、モーダルなどのパネル)を、liquid-glass.js でリキッドグラス(屈折するガラス)にしてください。
